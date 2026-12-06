@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+models/*.task
+models/*.download
+*.webm

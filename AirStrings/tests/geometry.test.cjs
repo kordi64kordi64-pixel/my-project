@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const G = require('../static/geometry.js');
+const p = (x, y) => ({x, y});
+assert.ok(G.lineIntersection(p(0,0),p(1,1),p(0,1),p(1,0)));
+assert.equal(G.lineIntersection(p(0,0),p(.1,0),p(.8,0),p(1,0)), null);
+assert.equal(G.lineIntersection(p(.1,.1),p(.1,.2),p(.6,.6),p(.8,.8)), null);
+assert.ok(Math.abs(G.pointSegmentDistance(p(.5,.2),p(0,0),p(1,0))-.2)<1e-6);
+assert.equal(G.clamp(1.5,0,1),1);
+const hand = Array.from({length:21},()=>p(.5,.5));
+hand[0]=p(.4,.7); hand[5]=p(.5,.5); hand[17]=p(.3,.5);
+hand[4]=p(.5,.4); hand[8]=p(.51,.4);
+assert.equal(G.isPinched(hand,false),true);
+hand[8]=p(.9,.3);
+assert.equal(G.isPinched(hand,true),false);
+console.log('Geometry unit tests passed.');

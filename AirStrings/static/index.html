@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07131d" />
+  <title>AirStrings | ساز مجازی با حرکت دست</title>
+  <link rel="stylesheet" href="/static/style.css?v=1.1" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">♫</div>
+        <div><h1>Air<span>Strings</span></h1><p>با انگشت‌هایت سیم بساز، در هوا موسیقی بنواز</p></div>
+      </div>
+      <div class="status-wrap">
+        <span id="connectionBadge" class="pill"><i></i><span>آماده برای شروع</span></span>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">FastAPI Docs ↗</a>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <section class="stage-card">
+        <div class="stage-title">
+          <div><span class="eyebrow">LIVE VIRTUAL INSTRUMENT</span><h2>استودیوی نوازندگی</h2></div>
+          <div class="stage-metrics"><span><b id="handCount">۰</b> دست</span><span><b id="stringCount">۰</b> سیم</span><span><b id="fpsLabel">۰</b> fps</span></div>
+        </div>
+        <div class="video-area" id="videoArea">
+          <video id="camera" autoplay muted playsinline></video>
+          <div class="video-empty" id="emptyState">
+            <div class="empty-icon">✧</div>
+            <strong>دوربین آماده است؟</strong>
+            <p>برای شروع به دوربین اجازه دسترسی بدهید؛ برای امتحان‌کردن رسم سیم، ماوس هم کار می‌کند.</p>
+          </div>
+          <canvas id="stageCanvas" width="640" height="480" aria-label="محیط رسم سیم‌های مجازی"></canvas>
+          <div class="stage-label top-left">● <span id="liveText">CAMERA OFF</span></div>
+          <div class="stage-label bottom-left" id="modeHint">حالت رسم: شست و اشاره را به هم بچسبان، بکش و رها کن</div>
+        </div>
+        <div class="main-actions">
+          <button class="primary-button" id="cameraBtn">◉ فعال‌سازی دوربین و صدا</button>
+          <button class="mode-button active" id="drawBtn">✎ رسم سیم</button>
+          <button class="mode-button" id="playBtn">♪ نوازندگی</button>
+          <button class="plain-button" id="presetBtn">＋ سیم‌های آماده</button>
+        </div>
+        <div class="camera-tools">
+          <label for="cameraSelect">انتخاب وب‌کم</label>
+          <select id="cameraSelect" aria-label="انتخاب دوربین"><option value="">دوربین پیش‌فرض</option></select>
+          <button id="refreshDevicesBtn" type="button">بازخوانی دوربین‌ها</button>
+          <button id="retryTrackingBtn" type="button">اتصال مجدد تشخیص دست</button>
+          <a href="/camera-test" target="_blank" rel="noopener">آزمایش مستقل دوربین</a>
+        </div>
+        <p class="diagnostic" id="cameraDiagnostics" aria-live="polite">دوربین هنوز فعال نشده است.</p>
+        <p class="diagnostic" id="soundDiagnostics" aria-live="polite"></p>
+        <p class="feedback" id="feedback" role="status" aria-live="polite">برای ساخت یک سیم از حالت «رسم سیم» استفاده کنید؛ با ماوس نیز می‌توانید روی تصویر بکشید.</p>
+        <div class="howto">
+          <div><span class="num">۱</span><div><b>دوربین را فعال کن</b><small>هر دو دست روی تصویر دیده می‌شوند</small></div></div>
+          <div><span class="num">۲</span><div><b>سیم را در هوا بکش</b><small>شست + اشاره، حرکت و رها کردن</small></div></div>
+          <div><span class="num">۳</span><div><b>انگشتت را روی سیم بکش</b><small>در حالت نوازندگی، نت شنیده می‌شود</small></div></div>
+        </div>
+      </section>
+
+      <aside class="sidepanel">
+        <section class="panel-section">
+          <div class="panel-heading"><h3>تنظیمات ساز</h3><span class="icon-label">⚙</span></div>
+          <label for="instrument">صدای ساز</label>
+          <select id="instrument"><option value="guitar">گیتار کلاسیک</option><option value="harp">هارپ</option><option value="synth">سینت سایزر</option></select>
+          <label for="scale">گام موسیقی</label>
+          <select id="scale"><option value="pentatonic">دو ماژور پنتاتونیک</option><option value="major">دو ماژور</option><option value="minor">لا مینور</option><option value="blues">بلوز دو</option></select>
+          <div class="range-label"><label for="volume">میزان صدا</label><b id="volumeValue">۵۸٪</b></div>
+          <input id="volume" type="range" min="0" max="100" value="58" />
+          <div class="range-label"><label for="octave">اکتاو</label><b id="octaveValue">۴</b></div>
+          <input id="octave" type="range" min="3" max="5" step="1" value="4" />
+        </section>
+
+        <section class="panel-section strings-section">
+          <div class="panel-heading"><h3>سیم‌های من</h3><span class="counter" id="sidebarCount">۰ / ۱۲</span></div>
+          <div id="stringsList" class="strings-list"><p class="no-strings">هنوز سیمی ساخته نشده است.</p></div>
+          <button id="clearBtn" class="danger-button">⌫ پاک‌کردن تمام سیم‌ها</button>
+        </section>
+
+        <section class="panel-section record-section">
+          <div class="panel-heading"><h3>ضبط موسیقی</h3><span class="icon-label">●</span></div>
+          <p>نت‌هایی که با سیم‌های مجازی می‌نوازی به‌صورت یک فایل صوتی ذخیره می‌شوند.</p>
+          <button class="record-button" id="recordBtn">◉ شروع ضبط صدا</button>
+          <small>خروجی: WebM یا OGG (بسته به مرورگر)</small>
+        </section>
+      </aside>
+    </main>
+    <footer>ساخته‌شده با <b>Python / FastAPI / MediaPipe Tasks</b> و Web Audio • پردازش محلی و بدون ذخیره تصویر دوربین</footer>
+  </div>
+  <script src="/static/geometry.js"></script>
+  <script src="/static/audio.js"></script>
+  <script src="/static/app.js?v=1.1"></script>
+</body>
+</html>
